@@ -379,7 +379,7 @@ def modal_gerar_pdf(dados_venda):
         pdf_bytes = gerador_pdf_nota(dados_venda).getvalue()
         nome_arquivo = f"Power_Baterias_nota_{dados_venda['id']}.pdf"
         st.download_button("📄 Baixar comprovante (PDF)", data=pdf_bytes, file_name=nome_arquivo, mime="application/pdf", use_container_width=True)
-        painel_whatsapp(dados_venda, pdf_bytes, nome_arquivo, SUPABASE_URL, SUPABASE_KEY)
+        painel_whatsapp(dados_venda, pdf_bytes, nome_arquivo)
     else:
         st.error("A geração de PDF está indisponível.")
 
