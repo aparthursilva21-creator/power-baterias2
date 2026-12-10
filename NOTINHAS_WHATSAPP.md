@@ -1,20 +1,24 @@
-# Comprovantes PDF pelo WhatsApp
+# Envio rápido de comprovantes
 
-Não exige API do WhatsApp, chave nova, bucket, link de comprovante ou qualquer alteração no Supabase existente.
+Após finalizar a venda ou abrir uma nota no histórico, digitar o WhatsApp do cliente com DDD e confirmar o campo (Enter ou sair do campo). O sistema prepara o PDF e exibe um único botão para abrir a conversa com mensagem e link de download. O vendedor confirma o destinatário e envia no WhatsApp Business ativo. Não é possível anexar diretamente um PDF ao abrir uma conversa específica por wa.me sem API. O PDF direto e download ficam em Outras opções.
 
-## Celular
-Após registrar a venda, tocar em Compartilhar notinha em PDF. Escolher o WhatsApp Business e o destinatário; conferir o arquivo e enviar. A disponibilidade depende do navegador, do sistema operacional e das permissões de compartilhamento. A mensagem pode não acompanhar o documento, dependendo do aplicativo.
+## Ativação segura (pendente)
+Projeto correto: pzyxmzhfqzfebzxpgkyy. Não usar o projeto pbEws.
+1. Revisar credenciais de vendedores atualmente no código; rotacionar e migrar para armazenamento seguro antes de liberar comprovantes reais.
+2. Criar bucket privado comprovantes-whatsapp, somente application/pdf, com limite de tamanho apropriado. Criar usuário técnico dedicado no Supabase Auth. Revisar políticas existentes (inclusive políticas permissivas que poderiam liberar outros acessos). Aplicar políticas restritas ao UUID desse usuário exclusivamente no bucket indicado. Nunca liberar acesso anônimo a objetos.
+3. Exemplos SQL, revisar e substituir UUID antes de aplicar:
+```sql
+create policy "notinhas_tecnico_bucket_select" on storage.buckets for select to authenticated
+using (id = 'comprovantes-whatsapp' and (select auth.uid()) = 'UUID-TECNICO'::uuid);
+create policy "notinhas_tecnico_insert" on storage.objects for insert to authenticated
+with check (bucket_id = 'comprovantes-whatsapp' and (select auth.uid()) = 'UUID-TECNICO'::uuid);
+create policy "notinhas_tecnico_select" on storage.objects for select to authenticated
+using (bucket_id = 'comprovantes-whatsapp' and (select auth.uid()) = 'UUID-TECNICO'::uuid);
+create policy "notinhas_tecnico_delete" on storage.objects for delete to authenticated
+using (bucket_id = 'comprovantes-whatsapp' and (select auth.uid()) = 'UUID-TECNICO'::uuid);
+```
+4. Configurar NOTINHA_STORAGE_EMAIL e NOTINHA_STORAGE_PASSWORD apenas nos Secrets da hospedagem Streamlit, nunca no código. Testar com dados fictícios. NOTINHA_LINK_HABILITADO = true apenas depois da validação de segurança e funcionamento.
+5. Os links expiram em 24 horas. Qualquer pessoa que receba o link poderá acessá-lo enquanto válido. Configurar rotina de remoção via Storage API após expiração (expiração não remove arquivo) e monitorar franquia do plano. Nunca apagar diretamente storage.objects por SQL.
+6. Testar link sem assinatura, acesso anônimo, link assinado, download e expiração. Verificar que o usuário técnico não pode acessar outros recursos indevidos. Testar venda isolada e reabertura no histórico, iPhone, Android e PC. Não inserir venda falsa na produção. Sem configuração, o link fica desativado.
 
-## Computador ou alternativa no celular
-Baixar o comprovante PDF, digitar o número do cliente com DDD e abrir a conversa com a mensagem pronta. Anexar o PDF manualmente antes de enviar. O recurso clique para conversa do WhatsApp não aceita anexos.
-
-O WhatsApp utiliza a conta ativa no dispositivo. O vendedor precisa conferir conta e destinatário. O sistema não confirma entrega. A tela também está disponível no histórico administrativo.
-
-## Testes antes da publicação
-- Usar ambiente isolado e comprovante fictício: validar que estoque baixa uma única vez, que o modal não registra outra venda ao preencher telefone e que PDF abre corretamente.
-- Testar número com DDD, +55, número inválido.
-- Testar WhatsApp Web/desktop e compartilhamento em iPhone e Android. Se indisponível, usar download e anexação.
-- Conferir histórico administrativo e permissões existentes.
-- Não usar dados reais de clientes no teste.
-
-Não há alteração de banco de dados. A branch não altera a versão oficial até ser integrada à main.
+A branch não está publicada; nenhuma modificação de banco foi feita.
