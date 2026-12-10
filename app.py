@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 import os
 from io import BytesIO
 from supabase import create_client, Client
+from notinha_whatsapp import painel_whatsapp
 
 try:
     from reportlab.lib.pagesizes import letter
@@ -375,8 +376,12 @@ def modal_gerar_pdf(dados_venda):
     st.write(f"**Bateria:** {dados_venda['produto_nome']}")
     st.write(f"**Valor Total:** R$ {dados_venda['valor_total']:.2f}")
     if REPORTLAB_DISPONIVEL:
-        pdf_bytes = gerador_pdf_nota(dados_venda)
-        st.download_button("📄 Baixar Nota Fiscal (PDF)", data=pdf_bytes, file_name=f"nota_{dados_venda['id']}.pdf", mime="application/pdf", use_container_width=True)
+        pdf_bytes = gerador_pdf_nota(dados_venda).getvalue()
+        nome_arquivo = f"Power_Baterias_nota_{dados_venda['id']}.pdf"
+        st.download_button("📄 Baixar comprovante (PDF)", data=pdf_bytes, file_name=nome_arquivo, mime="application/pdf", use_container_width=True)
+        painel_whatsapp(dados_venda, pdf_bytes, nome_arquivo)
+    else:
+        st.error("A geração de PDF está indisponível.")
 
 @st.dialog("Confirmar Alterações da Bateria ⚠")
 def modal_confirmar_edicao_bateria(id_sel, novos_dados):
