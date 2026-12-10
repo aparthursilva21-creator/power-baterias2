@@ -1,6 +1,8 @@
 """Compartilhamento de comprovantes sem API do WhatsApp."""
 import base64
 import html
+import hashlib
+import json
 import os
 import re
 import time
@@ -103,7 +105,8 @@ def painel_whatsapp(venda, pdf, nome, supabase_url, supabase_key):
     st.markdown("#### Enviar pelo WhatsApp")
     st.caption("Use o WhatsApp Business da loja conectado a este aparelho. Confira a conta e o destinatário antes de enviar.")
     usuario = st.session_state.get("usuario_key", "")
-    prefixo = f"nota_whatsapp_{usuario}_{venda['id']}"
+    versao = hashlib.sha256(json.dumps(venda, sort_keys=True, default=str).encode()).hexdigest()[:16]
+    prefixo = f"nota_whatsapp_{usuario}_{venda['id']}_{versao}"
     telefone = st.text_input("WhatsApp do cliente (com DDD)", key=prefixo + "_tel", placeholder="(61) 99999-9999", max_chars=22)
     numero = normalizar_telefone(telefone)
     if telefone and not numero:
